@@ -61,6 +61,7 @@ cp ~/for-disko/configuration.nix /mnt/etc/nixos/configuration.nix
 touch /mnt/etc/nixos/flake.nix
 cp ~/for-disko/flake.nix /mnt/etc/nixos/flake.nix
 nixos-install
+nixos-rebuild switch
 cd ~
 rm -rf for-disko
 rm -rf disko-setup
