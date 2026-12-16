@@ -2,6 +2,7 @@
 
 cd ~
 git clone https://github.com/ondasd/for-disko
+
 git clone https://github.com/ondasd/disko-setup
 lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL
 echo "--------------------------------------------------------"
@@ -60,8 +61,65 @@ nixos-generate-config --no-filesystems --root /mnt
 cp ~/for-disko/configuration.nix /mnt/etc/nixos/configuration.nix
 touch /mnt/etc/nixos/flake.nix
 cp ~/for-disko/flake.nix /mnt/etc/nixos/flake.nix
+cp ~/for-disko/home.nix /mnt/etc/nixos/home.nix
 nixos-install
 nixos-rebuild switch
+cat << 'EOF' > /mnt/etc/nixos/configuration.nix
+{ config, pkgs, inputs, lib, ... }:
+ 
+{
+  imports =
+    [ 
+      ./hardware-configuration.nix
+      ./Disko.nix 
+    ];
+  # Kernel
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # Bootloader.
+  boot.loader.limine.enable = true;
+  # Hostname
+  networking.hostName = "nixos";
+  # Networking
+  networking.networkmanager.enable = true;
+  # Time
+  time.timeZone = "Europe/Moscow";
+  # User
+  users.users.adam = {
+   isNormalUser = true;
+   description = "adam";
+   extraGroups = [ "networkmanager" "wheel" ];
+ };
+  # Firefox
+  programs.firefox.enable = true;
+  # Package
+  environment.systemPackages = with pkgs; [
+   vim
+   wget
+   git
+   kitty
+   fuzzel
+   
+  ];
+  # Version
+  system.stateVersion = "26.05";
+  # Flake 
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Windows Manager
+  programs.hyprland.enable = true;
+  # Unfree
+  nixpkgs.config.allowUnfree = true;
+  # Nvidia
+  #hardware.graphics.enable = true;
+  #services.xserver.videoDrivers = [ "nvidia" ];
+  #hardware.nvidia = {
+   #open = false;
+   #modesetting.enable = true;
+   #package = config.boot.kernelPackages.nvidiaPackages.stable;
+  #};
+
+}
+EOF
+
 cd ~
 rm -rf for-disko
 rm -rf disko-setup
