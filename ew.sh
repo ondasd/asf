@@ -14,6 +14,7 @@ case $qwe in
     Y|YES|YE|YS|y|yes|ye|ys)
         read -rp "disk: " asd
         wipefs -a /dev/"$asd"
+        sync
         ;;
     N|NO|n|no)
         echo "ok"
@@ -36,7 +37,7 @@ case $answer in
         echo "try again"
         ;;        
 esac
-cp  ~/disko-setup/disko-conf.nix /tmp/disko.nix
+cp  ~/disko-setup/disko-conf.nix /tmp/Disko.nix
 cd /tmp
 nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount /tmp/disko.nix
 echo "work?"
@@ -54,8 +55,8 @@ case $otvet in
         ;;
 esac
 lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL
-mkdir -p /mnt/etc/nixos
-cp /tmp/disko.nix /mnt/etc/nixos/Disko.nix
+mkdir -p /mnt/etc/nixos 
+cp /tmp/Disko.nix /mnt/etc/nixos/disko.nix
 cd /mnt/etc/nixos
 nixos-generate-config --no-filesystems --root /mnt
 cp ~/for-disko/configuration.nix /mnt/etc/nixos/configuration.nix
@@ -63,15 +64,16 @@ touch /mnt/etc/nixos/flake.nix
 cp ~/for-disko/flake.nix /mnt/etc/nixos/flake.nix
 cp ~/for-disko/home.nix /mnt/etc/nixos/home.nix
 nixos-install
-nixos-rebuild switch
+cp ~/for-disko/network.nix /mnt/etc/nixos/network.nix
 cat << 'EOF' > /mnt/etc/nixos/configuration.nix
-{ config, pkgs, inputs, lib, ... }:
+{ config, pkgs, lib, ... }:
  
 {
   imports =
     [ 
       ./hardware-configuration.nix
-      ./Disko.nix 
+      ./disko.nix 
+      ./network.nix
     ];
   # Kernel
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -79,8 +81,10 @@ cat << 'EOF' > /mnt/etc/nixos/configuration.nix
   boot.loader.limine.enable = true;
   # Hostname
   networking.hostName = "nixos";
-  # Networking
-  networking.networkmanager.enable = true;
+  # Network
+  networking = {
+  networkmanager.enable = true;
+  };
   # Time
   time.timeZone = "Europe/Moscow";
   # User
@@ -88,14 +92,13 @@ cat << 'EOF' > /mnt/etc/nixos/configuration.nix
    isNormalUser = true;
    description = "adam";
    extraGroups = [ "networkmanager" "wheel" ];
- };
-  # Firefox
-  programs.firefox.enable = true;
+  };
   # Package
   environment.systemPackages = with pkgs; [
    vim
    wget
    git
+   firefox
    kitty
    fuzzel
    
@@ -106,6 +109,7 @@ cat << 'EOF' > /mnt/etc/nixos/configuration.nix
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   # Windows Manager
   programs.hyprland.enable = true;
+  services.displayManager.ly = enable;
   # Unfree
   nixpkgs.config.allowUnfree = true;
   # Nvidia
@@ -116,10 +120,10 @@ cat << 'EOF' > /mnt/etc/nixos/configuration.nix
    #modesetting.enable = true;
    #package = config.boot.kernelPackages.nvidiaPackages.stable;
   #};
-
+  
 }
 EOF
-
+nixos-rebuild switch
 cd ~
 rm -rf for-disko
 rm -rf disko-setup
