@@ -39,7 +39,7 @@ case $answer in
 esac
 cp  ~/disko-setup/disko-conf.nix /tmp/Disko.nix
 cd /tmp
-nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount /tmp/disko.nix
+nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount /tmp/Disko.nix
 echo "work?"
 echo "yes/no"
 read -p ":" otvet
@@ -48,7 +48,7 @@ case $otvet in
         echo "nice"
         ;;
     NO|N|n|no)
-        nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount /tmp/disko.nix
+        nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount /tmp/Disko.nix
         ;;
     *)
         echo "try again"
